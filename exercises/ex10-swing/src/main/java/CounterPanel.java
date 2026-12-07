@@ -38,7 +38,6 @@ public class CounterPanel extends JPanel {
         label.setText("Count: " + count);
       }
     });
-
   }
 
   /**

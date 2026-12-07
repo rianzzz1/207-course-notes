@@ -27,8 +27,6 @@ public class Robot {
    * @param name this Robot's name
    */
   public Robot(String name) {
-    // TODO: set this.name; set this.id to the current value of count (so the
-    //       first Robot gets id 0); then increase count by 1.
     this.id = count;
     this.name = name;
     count++;
@@ -40,7 +38,6 @@ public class Robot {
    * @return the shared Robot count
    */
   public static int getCount() {
-    // TODO
     return count;
   }
 
@@ -50,7 +47,6 @@ public class Robot {
    * @return this Robot's id
    */
   public int getId() {
-    // TODO
     return this.id;
   }
 
@@ -60,7 +56,6 @@ public class Robot {
    * @return this Robot's name
    */
   public String getName() {
-    // TODO
     return this.name;
   }
 }

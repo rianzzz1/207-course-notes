@@ -74,3 +74,14 @@ exercises inline.
 > violations** while keeping the tests green. It is the one exercise module with
 > CheckStyle turned on. The `OrderSummary` refactoring task works the same way:
 > the tests start green and must stay green.
+
+## Completed additional exercises
+
+- [Written answers](written-answers.txt): the account UML-to-Java declarations,
+  the study-room use case, and the SOLID, architecture, and design-pattern questions.
+- [Vehicle UML](../plantuml/exercises/vehicles-uml-starter.puml): the completed
+  hierarchy, members, and realization relationship.
+- [Library UML](../plantuml/exercises/library-uml-starter.puml): the completed
+  diagram, with noun–verb analysis and the hold scenario in its comments.
+- [Cancel listener](../code/src/main/java/gui/ButtonClickExample.java): the
+  additional §4.3.1 exercise, checked by a headless Swing test.

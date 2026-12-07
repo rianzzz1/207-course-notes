@@ -1,0 +1,163 @@
+Additional exercise answers
+===========================
+
+Chapter 3: UML to Java, Question 1
+---------------------------------
+The following are declaration sketches, as requested; method bodies are omitted.
+
+abstract class Account
+  protected double balance;
+  public Account(double balance)
+  public void deposit(double amount)
+  public abstract boolean withdraw(double amount)
+
+interface InterestBearing
+  void addInterest()
+
+class ChequingAccount extends Account
+  private double overdraftLimit;
+  public ChequingAccount(double balance)
+  public boolean withdraw(double amount)
+
+class SavingsAccount extends Account implements InterestBearing
+  private double rate;
+  public SavingsAccount(double balance)
+  public boolean withdraw(double amount)
+  public void addInterest()
+
+Each concrete account constructor must call super(balance), since Account has
+no no-argument constructor. A solid generalization arrow means extends; the
+dashed realization arrow from SavingsAccount to InterestBearing means implements.
+The vehicle answer to Question 2 is in
+plantuml/exercises/vehicles-uml-starter.puml.
+
+Chapter 4.3.1: Cancel clears the text fields
+-----------------------------------------
+Implemented in code/src/main/java/gui/ButtonClickExample.java. buildPanel()
+constructs the form without opening a window. Its Cancel listener calls
+setText("") on both fields. ButtonClickExampleTest verifies repeated clearing
+on the Swing event dispatch thread.
+
+Chapter 8.5: Questions 1 and 2, library analysis and walk-through
+--------------------------------------------------------------
+The diagram, noun-verb analysis, responsibility assignment, inheritance and
+interface choices, and hold scenario are all in
+plantuml/exercises/library-uml-starter.puml.
+
+BorrowableItem tracks its current Loan and its hold queue. Book and DVD have
+21-day and 7-day loan periods. ReferenceItem does not implement Borrowable.
+A Hold relates one member to one borrowable item. Librarian delegates catalogue
+updates to Catalogue and fee changes to Member. Catalogue enforces unique
+catalogue numbers when adding items; adding an existing number is rejected.
+BorrowableItem.borrow rejects an existing active loan and computes the due date
+from the checkout date and loanPeriodDays; returnItem clears the active loan.
+Member.placeHold records the Hold returned by BorrowableItem.placeHold, so both
+the member's list and the item's queue refer to the same request.
+
+Keeping loan state on BorrowableItem makes borrow/return and hold checks local.
+Keeping a map of active loans on Catalogue instead would make global queries
+easier, but every borrowing operation would depend on that central registry.
+
+Chapter 8.5: Question 3, reserve a study room
+-----------------------------------------
+Name: Reserve a study room.
+Primary actor: Student.
+Preconditions: The student is signed in and has selected a room, date and time.
+Trigger: The student submits a reservation request for that selection.
+Success outcome: Exactly one reservation for the selected room and time is
+recorded for the student, and a confirmation with those details is displayed.
+
+Main success scenario:
+1. The student submits the selected room, date and time.
+2. The system checks that the request is valid.
+3. The system confirms availability and reserves the room for that interval
+   as one indivisible operation, so concurrent requests cannot double-book it.
+4. The system displays confirmation of the room, date and reserved time.
+
+Extension 3a: The room became unavailable after selection.
+1. The system does not create a reservation for this request.
+2. The system tells the student that the selection is no longer available.
+3. The student may choose another room or time and submit a new request.
+   Any reservation belonging to another student remains unchanged.
+
+Extension 2a: The requested end time is not after its start time.
+1. The system explains that the time interval is invalid.
+2. No reservation is created; the student can correct the times and retry.
+
+The use case pursues one goal, states setup as preconditions, separates failure
+paths, and describes observable behavior without prescribing UI or storage tools.
+
+Chapter 9.3: Java features and SOLID
+---------------------------------
+SRP: private fields let a class own its invariants; unrelated responsibilities
+can be separated into collaborating classes. Encapsulation supports SRP but
+does not guarantee that a class has only one reason to change.
+OCP: code using Comparable<T> can sort a new type through compareTo without
+editing the sorting algorithm. Bounded generics express the required capability.
+LSP: calling super(...) helps initialize the parent part of a subclass, but
+substitutability also requires preserving the parent's behavioral contracts.
+Java's inheritance syntax alone does not enforce those contracts.
+ISP: a small interface such as Chargeable exposes just the operation its clients
+need. Reference-only library items need not implement borrowing operations.
+DIP: Manager stores an IWorker reference rather than constructing Worker.
+The same high-level code works with Worker, SuperWorker or a test implementation.
+
+Chapter 10: Review and thought questions
+--------------------------------------
+A policy can be expressed by a method, a class or a conditional enforcing a
+rule. Its level is determined by its responsibility, not its syntactic form.
+An event listener is low level: it handles input details and delegates business
+rules. Entities express high-level domain policies independent of UI and storage.
+Layers are useful because stable contracts allow responsibilities to change,
+be tested and be reused independently. Applications can use OS services without
+knowing hardware details; layered application code similarly hides mechanisms.
+Layers alone do not guarantee good dependency direction: interfaces may be
+needed to keep core rules independent of outer implementation details.
+
+Chapter 11: Review and thought questions
+--------------------------------------
+High-level rules should not depend on low-level details because a UI, storage or
+network change would otherwise force changes to business logic and its tests.
+DIP appears at the input boundary implemented by the interactor, the output
+boundary implemented by the presenter, and the data-access interface implemented
+by an outer adapter. Core code refers to its own contracts, rather than the
+concrete UI, presenter or persistence class. Runtime calls may flow outward
+through an interface even though source dependencies point inward.
+
+In the described flow the input boundary method can return void: results go to
+the output boundary and presenter, which updates the view model. This is a design
+choice for this flow, not a requirement that all possible use cases return void.
+
+A main component assembles collaborators in dependency order, for example:
+  viewModel = new ViewModel()
+  gateway = new FileGateway()  // implements the use case's DataAccess interface
+  presenter = new Presenter(viewModel)  // implements OutputBoundary
+  interactor = new Interactor(gateway, presenter)  // implements InputBoundary
+  controller = new Controller(interactor)
+  view = new View(controller, viewModel)
+A test driver can inject an in-memory gateway and a recording output boundary.
+These are construction sketches, not extra Java classes required by the notes.
+
+Clean Architecture and SOLID: SRP separates entity rules, use-case coordination,
+presentation and storage; OCP permits new adapters behind existing boundaries;
+LSP requires those implementations to honor each boundary's contract; ISP gives
+each use case focused input/output/data-access contracts; DIP keeps concrete
+outer mechanisms out of the core's source dependencies.
+
+Chapter 12: Deriving patterns from design principles
+--------------------------------------------------
+Strategy: isolate a varying algorithm behind a small interface (SRP, ISP, DIP),
+then add or exchange implementations without rewriting the context (OCP).
+Observer: depend on a notification interface rather than named consumers (DIP),
+so subscribers can be added without changing the publisher (OCP).
+Adapter: isolate interface translation in one class (SRP), preserving the client's
+small expected contract (ISP). The adapter must honor that contract (LSP).
+Facade: offer a focused entry point to coordinate a subsystem and reduce client
+coupling, while component classes retain their own responsibilities (SRP).
+Simple Factory: move construction choices out of callers (SRP); a switch-based
+factory still needs modification for new product kinds, so OCP is not automatic.
+Abstract Factory: depend on factory/product abstractions (DIP); new compatible
+factory implementations extend available construction choices (OCP).
+Builder: separate step-by-step construction from the product's responsibilities
+(SRP), and give optional configuration readable named operations. This is useful
+when a constructor would otherwise have many ambiguous positional parameters.

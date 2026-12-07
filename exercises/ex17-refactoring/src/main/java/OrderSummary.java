@@ -11,7 +11,7 @@ import java.util.Locale;
  * {@code OrderSummaryTest} must <strong>still pass</strong>. That is the whole
  * point of refactoring: behaviour is preserved, design improves.
  *
- * <p>Refactorings to apply (see the {@code // TODO} markers in the body):
+ * <p>Refactorings applied in this solution:
  *
  * <ul>
  *   <li><em>Extract Method</em> (13.2) — the report-building block at the end is
